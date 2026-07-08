@@ -13,10 +13,14 @@ internal class Program
 
         string[] steps =
         {
-            "Downloading data",
-            "Validating input",
+            "Downloading data 1",
+            "Validating input 1",
+            "Downloading data 2",
+            "Validating input 2",
             "Processing records",
             "Generating report",
+            "Publishing results 1",
+            "Publishing results 2",
             "Cleaning up"
         };
 
