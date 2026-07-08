@@ -1,2 +1,1 @@
-# exercise-08
-Die neunte Übung Softwareentwicklung
+[![LiaScript Course](https://raw.githubusercontent.com/LiaScript/LiaScript/master/badges/course.svg)](https://liascript.github.io/course/?https://raw.githubusercontent.com/Ifi-Softwareentwicklung-SoSe2026/exercise-08/refs/heads/main/README.md)
