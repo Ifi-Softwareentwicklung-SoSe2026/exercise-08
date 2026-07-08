@@ -24,8 +24,6 @@ internal class Program
             "Cleaning up"
         };
 
-        // This implementation is intentionally linear and tightly coupled.
-        // The process logic, UI, warnings, and final output are all mixed together.
         foreach (string step in steps)
         {
             Console.WriteLine($"Starting: {step}");
@@ -53,10 +51,15 @@ internal class Program
     private static void DrawProgressBar(string stepName, int percent)
     {
         const int width = 30;
+        const char filledChar = '█';
+        const char emptyChar = '░';
+        const char barStartChar = '⟦';
+        const char barEndChar = '⟧';
+
         int filled = percent * width / 100;
 
-        string bar = new string('#', filled) + new string('-', width - filled);
-        Console.Write($"\r{stepName,-22} [{bar}] {percent,3}%");
+        string bar = new string(filledChar, filled) + new string(emptyChar, width - filled);
+        Console.Write($"\r{stepName,-22} {barStartChar}{bar}{barEndChar} {percent,3}%");
 
         if (percent == 100)
         {

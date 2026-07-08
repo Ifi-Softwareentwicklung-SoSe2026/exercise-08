@@ -1,3 +1,8 @@
 <Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ProcessSimulator_Aufgabe2/ProcessSimulator_Aufgabe2.csproj" />
+    <Project Path="src/ProcessSimulator_Aufgabe3/ProcessSimulator_Aufgabe3.csproj" />
+    <Project Path="src/ProcessSimulator_Aufgabe4/ProcessSimulator_Aufgabe4.csproj" />
+  </Folder>
   <Project Path="src/ProcessSimulator/ProcessSimulator.csproj" />
 </Solution>

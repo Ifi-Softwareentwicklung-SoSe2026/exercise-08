@@ -97,6 +97,41 @@ Schreibe dies hier direkt in die `README.md` Datei.
 
 ### Aufgabe 2: Delegate einführen
 
+Kurz erklärt: Ein Delegate ist ein Typ für eine Methoden-Referenz.
+Du legst damit fest, welche Signatur ein Aufruf haben muss (Parameter + Rückgabewert).
+Der eigentliche Aufrufer kennt dann nur den Delegate-Typ, aber nicht die konkrete Methode.
+
+**Beispiel:**
+
+```csharp
+public delegate bool CardRule(Card card);
+
+public static int CountCards(IEnumerable<Card> deck, CardRule rule)
+{
+	int count = 0;
+	foreach (var card in deck)
+	{
+		if (rule(card))
+		{
+			count++;
+		}
+	}
+	return count;
+}
+
+// Konkrete Regeln, die zur Delegate-Signatur passen:
+bool IsHeart(Card c) => c.Suit == Suit.Hearts;
+bool IsFaceCard(Card c) => c.Rank is Rank.Jack or Rank.Queen or Rank.King;
+
+int hearts = CountCards(deck, IsHeart);
+int faceCards = CountCards(deck, IsFaceCard);
+```
+
+Die Methode `CountCards` bleibt unverändert, nur die übergebene Regel wechselt.
+Genau dieses Entkoppeln sollst du in dieser Aufgabe mit dem Fortschritts-Callback erreichen.
+
+**Aufgabe:**
+
 Erstelle einen Delegate, mit dem Fortschritt gemeldet werden kann.
 
 Vorgeschlagene Signatur:
@@ -108,15 +143,72 @@ public delegate void ProgressReporter(string stepName, int percent);
 Ändere die Prozesssimulation so, dass der Fortschritt nicht mehr direkt ausgegeben wird.
 Stattdessen soll bei jeder Fortschrittsänderung der Delegate aufgerufen werden.
 
-## Aufgabe 3: Mehrere Subscriber anbinden
+### Aufgabe 3: Mehrere Subscriber anbinden
 
 Verwende den Delegate, um mehr als eine Methode aufzurufen:
 
 - eine Methode zeichnet den Fortschrittsbalken,
 - eine weitere gibt bei 50 % eine Warnung aus,
 - optional kann eine Methode Fortschrittsmeldungen protokollieren.
+- optional: Nutze `Console.SetCursorPosition(left, top)` um sicherzustellen das Output mit der Progressbar konsistent bleibt und Textoutput darunter gesetzt wird. `Console.Clear()` löscht den Terminal.
 
-## Aufgabe 4: Auf Events refaktorieren
+### Aufgabe 4: Auf Events refaktorieren
+
+Kurz erklärt:
+
+- Ein `delegate` beschreibt nur eine Methodensignatur (also: welche Methodenform erlaubt ist).
+- Ein `event` nutzt intern genau so einen Delegate-Typ, kapselt ihn aber sicher.
+- Von außen kannst du bei einem Event nur abonnieren (`+=`) oder abmelden (`-=`), aber es nicht direkt auslösen.
+- Auslösen darf nur die Klasse selbst, die das Event besitzt. Dadurch bleibt die Kontrolle über den Ablauf in der Fachlogik.
+
+Was bedeutet das Generische bei `EventHandler<TEventArgs>`?
+
+- `EventHandler` ohne Generic bedeutet: Es werden keine zusätzlichen Daten mitgegeben (nur `sender` und `EventArgs.Empty`).
+- `EventHandler<TEventArgs>` bedeutet: Beim Event werden zusätzliche, typisierte Daten mitgegeben.
+- `TEventArgs` ist dabei der Datentyp für diese Zusatzinfos, z. B. `ProgressChangedEventArgs` oder `CardEventArgs`.
+- Der Event-Handler hat dann die Form `void Handler(object? sender, TEventArgs e)`.
+
+Beispiel:
+
+```csharp
+void OnCardDrawn(object? sender, CardEventArgs e)
+{
+	Console.WriteLine($"Gezogen: {e.Card}");
+}
+```
+
+Mini-Beispiel:
+
+```csharp
+public sealed class CardEventArgs : EventArgs
+{
+	public CardEventArgs(Card card) => Card = card;
+	public Card Card { get; }
+}
+
+public class CardDeck
+{
+	public event EventHandler<CardEventArgs>? CardDrawn;
+
+	public Card Draw()
+	{
+		Card card = DrawTopCard();
+		CardDrawn?.Invoke(this, new CardEventArgs(card));
+		return card;
+	}
+}
+
+// Von außen erlaubt (Subscriber):
+deck.CardDrawn += LogDraw;
+deck.CardDrawn += UpdateStatistics;
+
+// Nicht erlaubt von außen:
+// deck.CardDrawn?.Invoke(...)
+```
+
+Bezug zu dieser Aufgabe:
+In Aufgabe 3 hast du mehrere Methoden an einen Delegate gehängt.
+In Aufgabe 4 machst du daraus benannte Ereignisse (z. B. `StepStarted`, `ProgressChanged`), damit die Reaktionen klar strukturiert und besser erweiterbar sind.
 
 Erstelle eine Klasse `ProcessRunner` mit Events wie z. B.:
 
@@ -129,15 +221,6 @@ public event EventHandler? ProcessCompleted;
 
 `ProcessRunner` soll nichts über die Konsolen-UI wissen.
 
-## Aufgabe 5: System erweitern
-
-Füge mindestens zwei neue Event-Subscriber hinzu, zum Beispiel:
-
-- Logger,
-- Sound-/Beep-Benachrichtigung,
-- Statistiksammler,
-- Warnsystem für lang laufende Schritte,
-- zweite Fortschrittsvisualisierung.
 
 ## Erwartetes Ergebnis
 
@@ -147,11 +230,4 @@ Am Ende soll weiterhin derselbe Prozess simuliert werden, aber mit sauber getren
 - Event-Argumentklassen beschreiben, was passiert ist,
 - UI-/Ausgabeklassen reagieren auf Events,
 - neues Verhalten lässt sich ohne Änderung der Prozesslogik ergänzen.
-
-## Reflexionsfragen
-
-1. Warum sind Events in diesem Beispiel besser als direkte Methodenaufrufe?
-2. Was ist der Unterschied zwischen Delegate und Event?
-3. Warum sollte der Prozess-Runner nicht direkt auf die Konsole schreiben?
-4. Wo sind ereignisbasierte Entwürfe in der Softwareentwicklung noch nützlich?
 
