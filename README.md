@@ -46,6 +46,15 @@ Nach der Bearbeitung solltest du:
 
 Alle Aufgabenschritte werden auch durch Issues in GitHub ausgegeben.
 
+Bearbeite immer das aktuell offene Maria-Issue:
+
+- Erstelle für jeden Part einen eigenen Branch.
+- Öffne danach eine Pull Request nach `main`.
+- Schreibe in den PR-Body `Closes #<Issue-Nummer>`, damit der Agent den Part zuordnen kann.
+- Bei Code-Parts muss der `dotnet-build` Workflow grün werden, bevor Lisa die PR freigibt.
+- Wenn du festhängst, kommentiere im Issue oder PR mit `/help <deine Frage>`.
+- Wenn du nach einem Push erneut Feedback möchtest, kommentiere im PR mit `/review`.
+
 ### Startpunkt
 
 Öffne das Projekt in `src/ProcessSimulator` und betrachte `Program.cs`.
@@ -230,4 +239,3 @@ Am Ende soll weiterhin derselbe Prozess simuliert werden, aber mit sauber getren
 - Event-Argumentklassen beschreiben, was passiert ist,
 - UI-/Ausgabeklassen reagieren auf Events,
 - neues Verhalten lässt sich ohne Änderung der Prozesslogik ergänzen.
-
